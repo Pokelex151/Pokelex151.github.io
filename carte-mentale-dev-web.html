@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carte Heuristique - Développeur Web</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: #2563eb;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 1.2rem;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: #1e40af;
+            transform: translateX(-5px);
+        }
+
+        .mindmap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 40px 0;
+            position: relative;
+            min-height: 600px;
+        }
+
+        .central-node {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+            padding: 30px 40px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            width: 250px;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.4);
+            z-index: 10;
+            position: relative;
+        }
+
+        .branches {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .branch {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .branch-1 { top: 10%; left: 10%; }
+        .branch-2 { top: 10%; right: 10%; }
+        .branch-3 { bottom: 20%; left: 5%; }
+        .branch-4 { bottom: 20%; right: 5%; }
+        .branch-5 { top: 50%; left: 0; transform: translateY(-50%); }
+        .branch-6 { top: 50%; right: 0; transform: translateY(-50%); }
+
+        .node {
+            background-color: #f1f5f9;
+            padding: 15px 25px;
+            border-radius: 10px;
+            border-left: 4px solid #2563eb;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            max-width: 250px;
+        }
+
+        .node:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            background-color: #e0f2fe;
+        }
+
+        .node-title {
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .node-content {
+            color: #64748b;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .node-content ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .node-content li {
+            padding: 3px 0;
+        }
+
+        .node-content li::before {
+            content: "→ ";
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .description-section {
+            margin-top: 50px;
+            padding: 30px;
+            background-color: #f8fafc;
+            border-radius: 10px;
+            border-left: 5px solid #2563eb;
+        }
+
+        .description-section h2 {
+            color: #2563eb;
+            margin-bottom: 20px;
+        }
+
+        .description-section p {
+            color: #475569;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .info-card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-card h3 {
+            color: #2563eb;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-card li {
+            padding: 8px 0;
+            color: #64748b;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .info-card li:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .mindmap {
+                min-height: 400px;
+            }
+
+            .central-node {
+                width: 180px;
+                height: 180px;
+                font-size: 1.2rem;
+                padding: 20px;
+            }
+
+            .branch {
+                position: static;
+                margin: 20px 0;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html#metiers" class="back-link">← Retour au portfolio</a>
+        
+        <header>
+            <h1>💻 Développeur Web</h1>
+            <p class="subtitle">Carte heuristique du métier</p>
+        </header>
+
+        <div class="mindmap">
+            <div class="central-node">
+                DÉVELOPPEUR<br>WEB
+            </div>
+            
+            <div class="branches">
+                <div class="branch branch-1">
+                    <div class="node">
+                        <div class="node-title">🎯 Missions</div>
+                        <div class="node-content">
+                            <ul>
+                                <li>Conception de sites</li>
+                                <li>Développement front-end</li>
+                                <li>Développement back-end</li>
+                                <li>Maintenance applicative</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="branch branch-2">
+                    <div class="node">
+                        <div class="node-title">🛠️ Compétences techniques</div>
+                        <div class="node-content">
+                            <ul>
+                                <li>HTML5, CSS3, JavaScript</li>
+                                <li>PHP, Python, Node.js</li>
+                                <li>React, Vue.js, Angular</li>
+                                <li>MySQL, PostgreSQL</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="branch branch-3">
+                    <div class="node">
+                        <div class="node-title">📚 Formation</div>
+                        <div class="node-content">
+                            <ul>
+                                <li>BTS SIO option SLAM</li>
+                                <li>Licence pro</li>
+                                <li>Formation autodidacte</li>
+                                <li>Bootcamps</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="branch branch-4">
+                    <div class="node">
+                        <div class="node-title">💼 Environnement</div>
+                        <div class="node-content">
+                            <ul>
+                                <li>ESN / Agences web</li>
+                                <li>Startup / Scale-up</li>
+                                <li>Freelance</li>
+                                <li>Grand groupe</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="branch branch-5">
+                    <div class="node">
+                        <div class="node-title">💰 Rémunération</div>
+                        <div class="node-content">
+                            <ul>
+                                <li>Junior: 28-35K€</li>
+                                <li>Confirmé: 35-45K€</li>
+                                <li>Senior: 45-60K€</li>
+                                <li>Lead: 60K€+</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="branch branch-6">
+                    <div class="node">
+                        <div class="node-title">🚀 Évolutions</div>
+                        <div class="node-content">
+                            <ul>
+                                <li>Lead developer</li>
+                                <li>Architecte web</li>
+                                <li>Chef de projet tech</li>
+                                <li>CTO</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="description-section">
+            <h2>📋 Description du métier</h2>
+            <p>
+                Le développeur web est un professionnel de l'informatique spécialisé dans la création et la maintenance 
+                de sites web et d'applications en ligne. Il intervient sur l'ensemble du cycle de vie d'un projet web, 
+                de l'analyse des besoins à la mise en production, en passant par la conception, le développement et les tests.
+            </p>
+            <p>
+                Ce métier requiert une double compétence technique : le développement front-end (ce que voit l'utilisateur) 
+                et le développement back-end (la logique serveur et les bases de données). Les développeurs full-stack 
+                maîtrisent les deux aspects, ce qui leur confère une grande polyvalence.
+            </p>
+            <p>
+                Le développeur web doit constamment se former aux nouvelles technologies et frameworks qui évoluent rapidement. 
+                Il travaille souvent en équipe avec des designers, des chefs de projet et d'autres développeurs, utilisant 
+                des méthodes agiles comme Scrum pour organiser le travail.
+            </p>
+
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>✨ Qualités requises</h3>
+                    <ul>
+                        <li>Logique et rigueur</li>
+                        <li>Créativité et innovation</li>
+                        <li>Curiosité technique</li>
+                        <li>Travail en équipe</li>
+                        <li>Gestion du stress</li>
+                        <li>Autonomie</li>
+                        <li>Veille technologique</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3>🎓 Formations possibles</h3>
+                    <ul>
+                        <li>BTS SIO option SLAM</li>
+                        <li>DUT/BUT Informatique</li>
+                        <li>Licence Pro Développement Web</li>
+                        <li>École d'ingénieur</li>
+                        <li>Bootcamp (3-6 mois)</li>
+                        <li>Formation autodidacte</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3>🌟 Avantages du métier</h3>
+                    <ul>
+                        <li>Forte demande sur le marché</li>
+                        <li>Télétravail possible</li>
+                        <li>Salaires attractifs</li>
+                        <li>Évolution rapide</li>
+                        <li>Créativité au quotidien</li>
+                        <li>Projets variés</li>
+                        <li>Reconversion facilitée</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3>⚠️ Défis du métier</h3>
+                    <ul>
+                        <li>Technologies en constante évolution</li>
+                        <li>Deadlines serrées</li>
+                        <li>Debugging intensif</li>
+                        <li>Apprentissage continu</li>
+                        <li>Sédentarité</li>
+                        <li>Pression des clients</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="description-section" style="margin-top: 30px;">
+            <h2>🎯 Pourquoi ce métier m'intéresse</h2>
+            <p>
+                Le métier de développeur web correspond parfaitement à mes aspirations professionnelles. Après mon 
+                expérience en chaudronnerie industrielle, je souhaite mettre à profit ma rigueur technique dans un 
+                domaine plus créatif et innovant. Le développement web offre cette combinaison unique de logique, 
+                de créativité et de résolution de problèmes qui me passionne.
+            </p>
+            <p>
+                J'apprécie particulièrement l'aspect concret et visible du travail : pouvoir créer des interfaces 
+                interactives, des fonctionnalités utiles et voir directement le résultat de mon code. La diversité 
+                des projets et la nécessité d'apprentissage constant correspondent à ma curiosité naturelle et à mon 
+                envie de toujours progresser.
+            </p>
+            <p>
+                De plus, les perspectives d'évolution sont excellentes, avec la possibilité de se spécialiser dans 
+                différents domaines (front-end, back-end, full-stack, mobile) ou d'évoluer vers des postes à 
+                responsabilités. Le marché de l'emploi dynamique et les conditions de travail flexibles (télétravail, 
+                freelance) sont également des atouts majeurs qui m'attirent vers ce métier.
+            </p>
+        </div>
+    </div>
+</body>
+</html>
